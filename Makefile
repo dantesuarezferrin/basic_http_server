@@ -1,6 +1,6 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -pedantic -std=c11 -I$(INC_DIR)
-LDFLAGS = -fsanitize=address,undefined
+CFLAGS = -Wall -Wextra -Werror -pedantic -std=c11 -I$(INC_DIR) -pthread
+LDFLAGS = -fsanitize=address,undefined, -pthread
 INC_DIR = includes
 
 SRCS = $(wildcard src/*.c)

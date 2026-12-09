@@ -1,8 +1,11 @@
 #include "../includes/parser.h"
 #include "../includes/handlers.h"
+#include "../includes/connection.h"
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <stdlib.h>
+#include <pthread.h>
 
 #define STD_BUFF 4096
 
@@ -33,6 +36,23 @@ static int handle_case(t_request *request){
 	}
 	return -1;
 }
+
+
+void *client_worker(void *arg){
+    pthread_detach(pthread_self());
+    connection_args *connection = (connection_args *)(arg);       
+
+    int cfd = connection->cfd;
+    const char *dir = connection->dir;
+
+    free(arg);
+    
+	if( handle_connection(cfd, dir) != 1 ){
+		printf("error en handle_client\n");
+    }
+    return NULL;
+}
+
 
 int handle_connection(int cfd, const char *server_dir){
 	ssize_t req_size;
@@ -90,3 +110,4 @@ int handle_connection(int cfd, const char *server_dir){
 	close(cfd);
 	return 1;
 }
+

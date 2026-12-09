@@ -5,6 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <stdlib.h>
+#include <pthread.h>
 #include "../includes/connection.h"
 
 #define PORT 4221
@@ -67,8 +68,17 @@ int main(int argc, char *argv[]){
 			perror("accept");
 		}
 		else{
-			if( handle_connection(cfd, arg_dir) != 1 )
-				printf("error en handle_client\n");
+            connection_args *args = malloc(sizeof(connection_args));
+            if(args == NULL){
+                close(cfd);
+                continue;
+            }
+            args->cfd = cfd;
+            args->dir = arg_dir;
+            
+            pthread_t tid; 
+            if( pthread_create(&tid, NULL, &client_worker, args) )
+                perror("error pthread_create");
 		}
 	}
 
